@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local settings and secrets
+.env
+
+# Data: DuckDB file and exports
+/data/
+*.duckdb
+*.duckdb.wal
+
+# dbt
+/dbt/target/
+/dbt/logs/
+/dbt/dbt_packages/
+
+# Dagster: keep the settings file, ignore run history
+/.dagster/*
+!/.dagster/dagster.yaml
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
