@@ -169,3 +169,73 @@ models:
         description: Last day the row applied. Blank if it still applies.
       - name: source_downloaded_at
         description: When our pipeline downloaded the row from BTS.
+
+  - name: stg_bts__aircraft_inventory
+    description: >
+      One row per aircraft that an airline reported in one year. The same aircraft appears
+      again every year, so choose one year before joining it to flights.
+    columns:
+      - name: aircraft_inventory_id
+        description: Key for the row, made from the year, airline, tail number and serial number.
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null
+      - name: inventory_year
+        description: Year of the airline's report.
+        data_tests:
+          - not_null
+      - name: aircraft_tail_number
+        description: Registration painted on the aircraft, such as N905SW. Flights join on it.
+        data_tests:
+          - not_null
+      - name: aircraft_serial_number
+        description: Number the manufacturer gave the aircraft. It stays the same when the aircraft is sold.
+      - name: aircraft_type_id
+        description: BTS's three-digit number for the type. Blank before 2010 and on some 2010 rows.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_bts__aircraft_types')
+                field: aircraft_type_id
+      - name: aircraft_reported_manufacturer_name
+        description: Manufacturer as the airline typed it. Spelling varies, so use aircraft types for charts.
+      - name: aircraft_reported_model_name
+        description: Model as the airline typed it. Spelling varies, so use aircraft types for charts.
+      - name: airline_id
+        description: US Department of Transportation number for the airline. Blank on 105 rows.
+      - name: airline_code
+        description: Code that belongs to one airline only, such as DL. Blank on 105 rows.
+      - name: airline_name
+        description: Name of the airline. Blank on 105 rows.
+      - name: airline_reported_code
+        description: Code the airline used in its report. Other airlines may have used it too.
+        data_tests:
+          - not_null
+      - name: airline_reported_name
+        description: Name the airline used in its report. Blank on 105 rows.
+      - name: aircraft_manufacture_year
+        description: Year the aircraft was built. Blank if the reported year was impossible.
+      - name: aircraft_seat_count
+        description: Passenger seats. Often 0, probably for cargo aircraft.
+      - name: aircraft_capacity_pounds
+        description: Weight the aircraft can carry, in pounds. Some airlines always report 0.
+      - name: aircraft_ownership_code
+        description: BTS's code for whether the airline owns or leases the aircraft.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - O
+                  - A
+                  - B
+                  - L
+      - name: aircraft_ownership_name
+        description: Meaning of aircraft_ownership_code.
+      - name: is_aircraft_operating
+        description: Probably whether the airline was using the aircraft. BTS does not explain this field.
+      - name: aircraft_acquisition_date
+        description: Date the airline got the aircraft or started using it. A few are typing mistakes.
+      - name: source_downloaded_at
+        description: When our pipeline downloaded the row from BTS.
