@@ -42,3 +42,64 @@ models:
         description: Last date BTS used the code. Blank if it is still in use.
       - name: source_downloaded_at
         description: When our pipeline downloaded the row from BTS.
+
+  - name: stg_bts__airports
+    description: >
+      One row per version of an airport. BTS adds a version when the airport's name, location
+      or other details change. Covers the whole world.
+    columns:
+      - name: airport_version_id
+        description: BTS's number for one version of an airport. Flights and route traffic join on it.
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_id
+        description: BTS's number for the airport, which stays the same in every version.
+        data_tests:
+          - not_null
+      - name: airport_code
+        description: Three-character code, such as ATL. Some codes have been reused by other airports.
+        data_tests:
+          - not_null
+      - name: airport_name
+        description: Name of the airport.
+        data_tests:
+          - not_null
+      - name: airport_city_name
+        description: City the airport serves, with its state or country, such as "Atlanta, GA".
+      - name: airport_state_fips_code
+        description: US government number for the state. Kept as text, because some start with 0.
+      - name: airport_state_code
+        description: Two-letter US state or Canadian province. Blank for other countries.
+      - name: airport_state_name
+        description: Name of the US state or Canadian province. Blank for other countries.
+      - name: airport_country_code
+        description: Two-letter ISO country code. Blank for places that no longer have one, such as Czechoslovakia.
+      - name: airport_country_name
+        description: Name of the country.
+      - name: city_market_id
+        description: BTS's number for a city market, which groups airports that serve the same city.
+      - name: city_market_name
+        description: Name of the city market, such as "Atlanta, GA (Metropolitan Area)".
+      - name: airport_latitude
+        description: Latitude in degrees, for maps.
+      - name: airport_longitude
+        description: Longitude in degrees, for maps. Negative in most of the US.
+      - name: airport_utc_offset_minutes
+        description: Minutes ahead of UTC in winter, such as -300 for Atlanta. Ignores daylight saving time.
+      - name: is_latest_airport_version
+        description: True for the newest version of each airport.
+        data_tests:
+          - not_null
+      - name: is_airport_closed
+        description: True if BTS lists the airport as closed.
+        data_tests:
+          - not_null
+      - name: airport_version_start_date
+        description: First day this version applied.
+        data_tests:
+          - not_null
+      - name: airport_version_end_date
+        description: Last day this version applied. Blank if it still applies.
+      - name: source_downloaded_at
+        description: When our pipeline downloaded the row from BTS.
