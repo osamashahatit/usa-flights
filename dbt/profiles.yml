@@ -1,0 +1,8 @@
+usa_flights:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DESTINATION__DUCKDB__CREDENTIALS') }}"
+      schema: main
+      threads: 4

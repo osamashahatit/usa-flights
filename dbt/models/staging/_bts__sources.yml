@@ -1,0 +1,44 @@
+sources:
+  - name: bts
+    description: >
+      Public US flight data from the Bureau of Transportation Statistics (BTS).
+      dlt loads it into the raw schema with every column as text.
+    schema: raw
+    config:
+      loaded_at_field: cast(source_downloaded_at as timestamptz)
+      freshness:
+        warn_after:
+          count: 45
+          period: day
+    tables:
+      - name: flights
+        description: >
+          One row per scheduled domestic flight, with its delays, cancellation, diversions and causes.
+          Loaded one month at a time from Marketing Carrier On-Time Performance.
+        config:
+          # BTS's own publish date, so the check shows when a new month is due.
+          loaded_at_field: cast(source_modified_at as timestamptz)
+
+      - name: route_traffic
+        description: >
+          Monthly totals of passengers, seats, departures and cargo for each airline, route,
+          aircraft type and service class. Loaded one month at a time from T-100 Domestic Segment.
+
+      - name: airports
+        description: >
+          One row per version of an airport's details. An airport gets a new row when its name,
+          location or codes change. Comes from Master Coordinate and covers the whole world.
+
+      - name: airlines
+        description: >
+          Airline codes and names over time. An airline has several rows, one for each region
+          and period it reported under. Comes from Carrier Decode.
+
+      - name: aircraft_types
+        description: >
+          One row per aircraft type, such as Boeing 737-800, with its maker and group.
+
+      - name: aircraft_inventory
+        description: >
+          One row per aircraft that an airline reported in a year, with its model, seats and
+          year built. A few aircraft appear twice in a year. Comes from Schedule B-43 Inventory.
