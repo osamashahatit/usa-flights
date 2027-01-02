@@ -239,3 +239,120 @@ models:
         description: Date the airline got the aircraft or started using it. A few are typing mistakes.
       - name: source_downloaded_at
         description: When our pipeline downloaded the row from BTS.
+
+  - name: stg_bts__route_traffic
+    description: >
+      Monthly totals for one airline, region, route, aircraft type, aircraft configuration and
+      service class. A route is one origin and one destination, flown without a stop.
+    columns:
+      - name: route_traffic_id
+        description: Key for the row, made from the columns listed in the model description and the month.
+        data_tests:
+          - unique
+          - not_null
+      - name: traffic_month_start_date
+        description: First day of the month the totals cover.
+        data_tests:
+          - not_null
+      - name: airline_id
+        description: US Department of Transportation number for the airline that flew the route.
+      - name: airline_code
+        description: Code of the airline that flew the route, such as DL. It may not be the airline on the ticket.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airlines')
+                field: airline_code
+      - name: airline_reported_code
+        description: Code the airline used in its report. Other airlines may have used it too.
+        data_tests:
+          - not_null
+      - name: airline_region_name
+        description: Part of the airline's business that reported the row, not where the route is.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: origin_airport_version_id
+        description: Version of the origin airport that applied in the month. Joins to airports.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airports')
+                field: airport_version_id
+      - name: origin_airport_id
+        description: BTS's number for the origin airport, which never changes.
+      - name: origin_airport_code
+        description: Three-character code of the origin airport, such as ATL.
+      - name: destination_airport_version_id
+        description: Version of the destination airport that applied in the month. Joins to airports.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airports')
+                field: airport_version_id
+      - name: destination_airport_id
+        description: BTS's number for the destination airport, which never changes.
+      - name: destination_airport_code
+        description: Three-character code of the destination airport, such as LAX.
+      - name: aircraft_type_id
+        description: BTS's three-digit number for the type of aircraft. Joins to aircraft types.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__aircraft_types')
+                field: aircraft_type_id
+      - name: aircraft_configuration_code
+        description: BTS's code for how the inside of the aircraft was set up.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - "1"
+                  - "2"
+                  - "3"
+                  - "4"
+      - name: aircraft_configuration_name
+        description: Meaning of aircraft_configuration_code.
+      - name: service_class_code
+        description: BTS's code for the kind of service.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - F
+                  - G
+                  - L
+                  - P
+      - name: service_class_name
+        description: Meaning of service_class_code. Use "Scheduled passengers" for ordinary flights.
+      - name: scheduled_departure_count
+        description: Flights the airline planned. Always 0 for unscheduled service.
+      - name: performed_departure_count
+        description: Flights the airline flew.
+      - name: available_seat_count
+        description: Seats on all the flights together, filled or not.
+      - name: passenger_count
+        description: People on board all the flights together. Someone who changes planes counts once per flight.
+      - name: available_payload_pounds
+        description: Weight the flights could carry, including passengers, bags and cargo.
+      - name: freight_pounds
+        description: Freight carried, in pounds.
+      - name: mail_pounds
+        description: Mail carried, in pounds.
+      - name: ramp_to_ramp_time_minutes
+        description: Total minutes from leaving the gate to reaching the next gate.
+      - name: air_time_minutes
+        description: Total minutes in the air.
+      - name: route_distance_miles
+        description: Miles between the two airports, for one flight. Never add it up.
+      - name: source_month
+        description: Month of the BTS file the row came from, written as YYYY-MM.
+      - name: source_downloaded_at
+        description: When our pipeline downloaded the row from BTS.
