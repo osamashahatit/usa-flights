@@ -356,3 +356,148 @@ models:
         description: Month of the BTS file the row came from, written as YYYY-MM.
       - name: source_downloaded_at
         description: When our pipeline downloaded the row from BTS.
+
+  - name: stg_bts__flights
+    description: >
+      One row per scheduled domestic flight, with its times, delays, cancellation and delay causes.
+      Times are local to each airport and have no date, because BTS gives only the departure date.
+    columns:
+      - name: flight_id
+        description: Key for the row, made from the date, operating airline, its flight number and origin airport.
+        data_tests:
+          - unique
+          - not_null
+      - name: flight_date
+        description: Date the flight was scheduled to leave, in the local time of the origin airport.
+        data_tests:
+          - not_null
+      - name: marketing_airline_id
+        description: US Department of Transportation number for the airline on the ticket.
+      - name: marketing_airline_code
+        description: Code of the airline on the ticket, such as DL.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airlines')
+                field: airline_code
+      - name: marketing_airline_flight_number
+        description: Flight number on the ticket, without the airline code.
+      - name: operating_airline_id
+        description: US Department of Transportation number for the airline that flew the plane.
+      - name: operating_airline_code
+        description: Code of the airline that flew the plane. It can differ from the airline on the ticket.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airlines')
+                field: airline_code
+      - name: operating_airline_flight_number
+        description: Flight number used by the airline that flew the plane.
+      - name: is_operated_by_partner
+        description: True if a partner airline flew the plane for the airline on the ticket.
+        data_tests:
+          - not_null
+      - name: originally_scheduled_airline_code
+        description: Partner airline first planned to fly, if a different one flew. Blank on nearly all rows.
+      - name: originally_scheduled_airline_flight_number
+        description: Flight number of the partner first planned to fly. Blank on nearly all rows.
+      - name: aircraft_tail_number
+        description: Registration painted on the aircraft, such as N905SW. Blank on some cancelled flights.
+      - name: origin_airport_version_id
+        description: Version of the origin airport that applied on the flight's date. Joins to airports.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airports')
+                field: airport_version_id
+      - name: origin_airport_id
+        description: BTS's number for the origin airport, which never changes.
+      - name: origin_airport_code
+        description: Three-character code of the origin airport, such as ATL.
+      - name: destination_airport_version_id
+        description: Version of the destination airport that applied on the flight's date. Joins to airports.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bts__airports')
+                field: airport_version_id
+      - name: destination_airport_id
+        description: BTS's number for the destination airport, which never changes.
+      - name: destination_airport_code
+        description: Three-character code of the destination airport, such as LAX.
+      - name: route_distance_miles
+        description: Miles between the two airports, not the path the plane flew.
+      - name: scheduled_departure_time_local
+        description: Planned time to leave the gate, in the origin airport's time.
+        data_tests:
+          - not_null
+      - name: actual_departure_time_local
+        description: Time the plane left the gate, in the origin airport's time. Blank if it never left.
+      - name: departure_delay_minutes
+        description: Minutes late leaving the gate. Negative means early.
+      - name: taxi_out_minutes
+        description: Minutes from leaving the gate to takeoff.
+      - name: takeoff_time_local
+        description: Time the plane took off, in the origin airport's time.
+      - name: landing_time_local
+        description: Time the plane landed, in the destination airport's time.
+      - name: taxi_in_minutes
+        description: Minutes from landing to reaching the gate.
+      - name: scheduled_arrival_time_local
+        description: Planned time to reach the gate, in the destination airport's time.
+        data_tests:
+          - not_null
+      - name: actual_arrival_time_local
+        description: Time the plane reached the gate, in the destination airport's time.
+      - name: arrival_delay_minutes
+        description: Minutes late reaching the gate. Negative means early. Blank if cancelled or diverted.
+      - name: scheduled_flight_time_minutes
+        description: Planned minutes from gate to gate.
+      - name: actual_flight_time_minutes
+        description: Real minutes from gate to gate. Blank if cancelled or diverted.
+      - name: air_time_minutes
+        description: Minutes in the air. Blank if cancelled or diverted.
+      - name: is_cancelled
+        description: True if the flight was cancelled.
+        data_tests:
+          - not_null
+      - name: cancellation_reason_code
+        description: BTS's code for the main reason. Blank if the flight was not cancelled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - A
+                  - B
+                  - C
+                  - D
+      - name: cancellation_reason_name
+        description: Meaning of cancellation_reason_code.
+      - name: is_diverted
+        description: True if the plane landed at an airport that was not its destination.
+        data_tests:
+          - not_null
+      - name: airline_delay_minutes
+        description: Arrival delay caused by the airline. The five causes are blank if the delay is under 15 minutes.
+      - name: weather_delay_minutes
+        description: Arrival delay caused by extreme weather.
+      - name: air_system_delay_minutes
+        description: Arrival delay caused by the national air system, such as heavy traffic or ordinary bad weather.
+      - name: security_delay_minutes
+        description: Arrival delay caused by security.
+      - name: late_aircraft_delay_minutes
+        description: Arrival delay caused by the same plane arriving late from its previous flight.
+      - name: gate_return_first_departure_time_local
+        description: Time the plane first left the gate, if it came back or the flight was then cancelled.
+      - name: gate_return_total_ground_minutes
+        description: Total minutes on the ground away from the gate before coming back or being cancelled.
+      - name: gate_return_longest_ground_minutes
+        description: Longest single wait away from the gate before coming back or being cancelled.
+      - name: source_month
+        description: Month of the BTS file the row came from, written as YYYY-MM.
+      - name: source_modified_at
+        description: When BTS last changed the file the row came from.
