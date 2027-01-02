@@ -70,6 +70,26 @@ renamed as (
         cast(total_add_g_time as integer) as gate_return_total_ground_minutes,
         cast(longest_add_g_time as integer) as gate_return_longest_ground_minutes,
 
+        -- BTS writes 9 when the plane went back to its origin airport. It is a code, not nine landings.
+        nullif(cast(div_airport_landings as integer), 9) as diversion_landing_count,
+        div_airport_landings = '9' as is_returned_to_origin,
+        cast(div_reached_dest as integer) = 1 as is_destination_reached_after_diversion,
+        cast(div_actual_elapsed_time as integer) as diverted_flight_time_minutes,
+        cast(div_arr_delay as integer) as diverted_arrival_delay_minutes,
+        cast(div_distance as integer) as diverted_distance_left_miles,
+
+        -- BTS repeats the same eight columns for up to five landings, so write them in a loop.
+        {% for n in range(1, 6) %}
+        div{{ n }}_airport_seq_id as diversion_{{ n }}_airport_version_id,
+        div{{ n }}_airport_id as diversion_{{ n }}_airport_id,
+        div{{ n }}_airport as diversion_{{ n }}_airport_code,
+        {{ parse_bts_time('div' ~ n ~ '_wheels_on') }} as diversion_{{ n }}_landing_time_local,
+        {{ parse_bts_time('div' ~ n ~ '_wheels_off') }} as diversion_{{ n }}_takeoff_time_local,
+        cast(div{{ n }}_total_g_time as integer) as diversion_{{ n }}_total_ground_minutes,
+        cast(div{{ n }}_longest_g_time as integer) as diversion_{{ n }}_longest_ground_minutes,
+        {{ clean_tail_number('div' ~ n ~ '_tail_num') }} as diversion_{{ n }}_aircraft_tail_number,
+        {% endfor %}
+
         source_month,
         cast(source_modified_at as timestamptz) as source_modified_at
     from source

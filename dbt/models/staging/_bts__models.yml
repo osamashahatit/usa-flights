@@ -497,6 +497,100 @@ models:
         description: Total minutes on the ground away from the gate before coming back or being cancelled.
       - name: gate_return_longest_ground_minutes
         description: Longest single wait away from the gate before coming back or being cancelled.
+      - name: diversion_landing_count
+        description: Landings at airports that were not the destination. Blank if is_returned_to_origin is true.
+      - name: is_returned_to_origin
+        description: True if the plane took off and went back. BTS does not count these flights as diverted.
+        data_tests:
+          - not_null
+      - name: is_destination_reached_after_diversion
+        description: True if a diverted flight still reached its destination. Blank if not diverted.
+      - name: diverted_flight_time_minutes
+        description: Minutes from the first gate to the destination gate, including the stops on the way.
+      - name: diverted_arrival_delay_minutes
+        description: Minutes late reaching the destination. Blank if the flight never got there.
+      - name: diverted_distance_left_miles
+        description: Miles still left to the destination when the trip ended. 0 if it got there.
+      - name: diversion_1_airport_version_id
+        description: Version of the first diversion airport. Joins to airports.
+      - name: diversion_1_airport_id
+        description: BTS's number for the first diversion airport, which never changes.
+      - name: diversion_1_airport_code
+        description: Three-character code of the first diversion airport.
+      - name: diversion_1_landing_time_local
+        description: Time the plane landed at the first diversion airport, in that airport's time.
+      - name: diversion_1_takeoff_time_local
+        description: Time the plane left the first diversion airport. Blank if the trip ended there.
+      - name: diversion_1_total_ground_minutes
+        description: Total minutes on the ground away from the gate at the first diversion airport.
+      - name: diversion_1_longest_ground_minutes
+        description: Longest single wait away from the gate at the first diversion airport.
+      - name: diversion_1_aircraft_tail_number
+        description: Aircraft that took off again from the first diversion airport.
+      - name: diversion_2_airport_version_id
+        description: Version of the second diversion airport. Joins to airports.
+      - name: diversion_2_airport_id
+        description: BTS's number for the second diversion airport, which never changes.
+      - name: diversion_2_airport_code
+        description: Three-character code of the second diversion airport.
+      - name: diversion_2_landing_time_local
+        description: Time the plane landed at the second diversion airport, in that airport's time.
+      - name: diversion_2_takeoff_time_local
+        description: Time the plane left the second diversion airport. Blank if the trip ended there.
+      - name: diversion_2_total_ground_minutes
+        description: Total minutes on the ground away from the gate at the second diversion airport.
+      - name: diversion_2_longest_ground_minutes
+        description: Longest single wait away from the gate at the second diversion airport.
+      - name: diversion_2_aircraft_tail_number
+        description: Aircraft that took off again from the second diversion airport.
+      - name: diversion_3_airport_version_id
+        description: Version of the third diversion airport. Joins to airports.
+      - name: diversion_3_airport_id
+        description: BTS's number for the third diversion airport, which never changes.
+      - name: diversion_3_airport_code
+        description: Three-character code of the third diversion airport.
+      - name: diversion_3_landing_time_local
+        description: Time the plane landed at the third diversion airport, in that airport's time.
+      - name: diversion_3_takeoff_time_local
+        description: Time the plane left the third diversion airport. Blank if the trip ended there.
+      - name: diversion_3_total_ground_minutes
+        description: Total minutes on the ground away from the gate at the third diversion airport.
+      - name: diversion_3_longest_ground_minutes
+        description: Longest single wait away from the gate at the third diversion airport.
+      - name: diversion_3_aircraft_tail_number
+        description: Aircraft that took off again from the third diversion airport.
+      - name: diversion_4_airport_version_id
+        description: Version of the fourth diversion airport. Joins to airports.
+      - name: diversion_4_airport_id
+        description: BTS's number for the fourth diversion airport, which never changes.
+      - name: diversion_4_airport_code
+        description: Three-character code of the fourth diversion airport.
+      - name: diversion_4_landing_time_local
+        description: Time the plane landed at the fourth diversion airport, in that airport's time.
+      - name: diversion_4_takeoff_time_local
+        description: Time the plane left the fourth diversion airport. Blank if the trip ended there.
+      - name: diversion_4_total_ground_minutes
+        description: Total minutes on the ground away from the gate at the fourth diversion airport.
+      - name: diversion_4_longest_ground_minutes
+        description: Longest single wait away from the gate at the fourth diversion airport.
+      - name: diversion_4_aircraft_tail_number
+        description: Aircraft that took off again from the fourth diversion airport.
+      - name: diversion_5_airport_version_id
+        description: Version of the fifth diversion airport. Joins to airports.
+      - name: diversion_5_airport_id
+        description: BTS's number for the fifth diversion airport, which never changes.
+      - name: diversion_5_airport_code
+        description: Three-character code of the fifth diversion airport.
+      - name: diversion_5_landing_time_local
+        description: Time the plane landed at the fifth diversion airport, in that airport's time.
+      - name: diversion_5_takeoff_time_local
+        description: Time the plane left the fifth diversion airport. Blank if the trip ended there.
+      - name: diversion_5_total_ground_minutes
+        description: Total minutes on the ground away from the gate at the fifth diversion airport.
+      - name: diversion_5_longest_ground_minutes
+        description: Longest single wait away from the gate at the fifth diversion airport.
+      - name: diversion_5_aircraft_tail_number
+        description: Aircraft that took off again from the fifth diversion airport.
       - name: source_month
         description: Month of the BTS file the row came from, written as YYYY-MM.
       - name: source_modified_at
