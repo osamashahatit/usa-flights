@@ -2,3 +2,9 @@ name: usa_flights
 version: "1.0.0"
 require-dbt-version: ">=2.0.0,<3.0.0"
 profile: usa_flights
+
+models:
+  usa_flights:
+    staging:
+      +materialized: view
+      +schema: staging

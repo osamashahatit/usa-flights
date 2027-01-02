@@ -1,0 +1,44 @@
+models:
+  - name: stg_bts__aircraft_types
+    description: One row per aircraft type, such as Boeing 737-800.
+    columns:
+      - name: aircraft_type_id
+        description: BTS's three-digit number for the type. Kept as text, because some start with 0.
+        data_tests:
+          - unique
+          - not_null
+      - name: aircraft_type_name
+        description: Name of the type, for chart labels. BTS cuts some names short.
+        data_tests:
+          - not_null
+      - name: aircraft_type_short_name
+        description: Abbreviated name, for charts with little room.
+      - name: aircraft_type_long_name
+        description: Complete name, which often starts with the manufacturer.
+      - name: aircraft_manufacturer_name
+        description: Company that builds the type. Blank for six general groups, such as LAND-TURBINE.
+      - name: aircraft_group_code
+        description: BTS's code for the kind and number of engines.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - "0"
+                  - "1"
+                  - "2"
+                  - "3"
+                  - "4"
+                  - "5"
+                  - "6"
+                  - "7"
+                  - "8"
+      - name: aircraft_group_name
+        description: Meaning of aircraft_group_code, such as "Jet, two engines".
+      - name: aircraft_type_start_date
+        description: Date BTS added the type to its list, not the date it first flew.
+        data_tests:
+          - not_null
+      - name: aircraft_type_end_date
+        description: Last date BTS used the code. Blank if it is still in use.
+      - name: source_downloaded_at
+        description: When our pipeline downloaded the row from BTS.
