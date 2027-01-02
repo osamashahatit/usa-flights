@@ -1,0 +1,15 @@
+unit_tests:
+  - name: flights_times_are_read_correctly
+    description: A normal time is read as it is, 2400 becomes midnight, and a blank stays blank.
+    model: stg_bts__flights
+    given:
+      - input: source('bts', 'flights')
+        rows:
+          - dep_time: "0905"
+          - dep_time: "2400"
+          - dep_time: null
+    expect:
+      rows:
+        - actual_departure_time_local: "09:05:00"
+        - actual_departure_time_local: "00:00:00"
+        - actual_departure_time_local: null
