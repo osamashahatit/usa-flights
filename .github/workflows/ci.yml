@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 15
     env:
       DAGSTER_HOME: ${{ github.workspace }}/.dagster
+      DBT_ENGINE_SEND_ANONYMOUS_USAGE_STATS: "false"
+      DBT_ENGINE_PROJECT_DIR: ${{ github.workspace }}/dbt
+      DBT_ENGINE_PROFILES_DIR: ${{ github.workspace }}/dbt
+      DESTINATION__DUCKDB__CREDENTIALS: ${{ github.workspace }}/ci.duckdb
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,3 +45,9 @@ jobs:
 
       - name: Run tests
         run: uv run pytest
+
+      - name: Load the sample data
+        run: uvx --from duckdb-cli==1.5.6 duckdb "$DESTINATION__DUCKDB__CREDENTIALS" -bail -f tests/dbt_sample/sql/load_sample.sql
+
+      - name: Build and test dbt models
+        run: uv run dbt build
