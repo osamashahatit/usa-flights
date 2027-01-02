@@ -103,3 +103,69 @@ models:
         description: Last day this version applied. Blank if it still applies.
       - name: source_downloaded_at
         description: When our pipeline downloaded the row from BTS.
+
+  - name: stg_bts__airlines
+    description: >
+      One row per airline, region and period. An airline has several rows, because it reports
+      each region separately and its size group changes over time.
+    columns:
+      - name: airline_period_id
+        description: Key for the row, made from airline_entity_id and airline_period_start_date.
+        data_tests:
+          - unique
+          - not_null
+      - name: airline_id
+        description: US Department of Transportation number for the airline, such as 19790 for Delta.
+        data_tests:
+          - not_null
+      - name: airline_entity_id
+        description: BTS's number for the airline's operation in one region.
+      - name: airline_code
+        description: Code that belongs to one airline only, such as DL. Flights and route traffic join on it.
+        data_tests:
+          - not_null
+      - name: airline_name
+        description: Name of the airline. Each airline_code has only one.
+        data_tests:
+          - not_null
+      - name: airline_reported_code
+        description: Code the airline used in this period. Other airlines may have used it too.
+      - name: airline_reported_name
+        description: Name the airline used in this period.
+      - name: airline_region_name
+        description: Region the row covers.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Atlantic
+                  - Domestic
+                  - International
+                  - Latin America
+                  - Pacific
+                  - System
+      - name: airline_group_code
+        description: BTS's code for the size or kind of airline, mostly based on yearly revenue.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - "0"
+                  - "1"
+                  - "2"
+                  - "3"
+                  - "4"
+                  - "5"
+                  - "6"
+                  - "7"
+                  - "9"
+      - name: airline_group_name
+        description: Meaning of airline_group_code. Major means yearly revenue over $1 billion.
+      - name: airline_period_start_date
+        description: First day the row applied.
+        data_tests:
+          - not_null
+      - name: airline_period_end_date
+        description: Last day the row applied. Blank if it still applies.
+      - name: source_downloaded_at
+        description: When our pipeline downloaded the row from BTS.
